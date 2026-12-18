@@ -3,7 +3,7 @@
 스크롤에 따라 슬라이드가 넘어가는 개인 포트폴리오(`github.com/JeongUn1028/portfolio`)다.
 회사 규칙([commHEDY/dev-convention](https://github.com/commHEDY/dev-convention), 전역 `~/.claude/conventions/company.md`) 중 아래에 적은 것만 가져와 쓴다.
 이 문서는 전역 `CLAUDE.md`의 리포 분류(이 리포는 "기타"에 해당)와 company.md보다 우선한다.
-전역 `CLAUDE.md`의 공통 규칙(언어, 결과물 자체 점검, 커밋 전 확인, PR 이후 감시·머지 후 정리, 세션 관리)은 그대로 따른다.
+전역 `CLAUDE.md`의 공통 규칙(언어, 결과물 자체 점검, 커밋 전 확인, PR 이후 감시·머지 후 정리, 세션 관리)은 그대로 따른다. 단, PR 머지는 아래 "작업 순서" 8번대로 에이전트가 한다.
 `pr-watch`·`post-merge-cleanup`·`verify-ui` 등 회사 리포용으로 적힌 skill도 이 리포에 적용한다. 그 안의 git·`gh` 명령도 아래 "계정"대로 개인 계정으로 실행한다.
 
 ## 계정
@@ -52,7 +52,14 @@
    학습 모드에서 사용자가 직접 구현한 코드는 고치지 않고 `learning-review` 방식으로 전달한다.
    마지막으로 변경 내용·커밋 메시지·PR 제목·검사 결과·결과 확인 내용·`/code-review` 결과(고친 지적, 고치지 않은 지적과 이유)를 한 번에 보여 주고 확인받는다.
 7. 승인되면 커밋 → push → PR 생성(`.github/PULL_REQUEST_TEMPLATE.md`)까지 한 번에 끝낸다. PR 본문에 `Closes #이슈번호`를 넣는다.
-   PR 머지는 사용자가 한다. 에이전트는 머지하지 않는다.
+8. PR을 만들면 바로 이어서 머지까지 한다. 이 리포에서는 `pr-watch` skill의 "머지는 절대 직접 하지 않는다"와 "머지해 주세요" 알림 대신 아래를 따른다.
+   - CI 워크플로(`.github/workflows/`)가 있으면 `pr-watch`대로 CI를 감시하고, 통과하면 머지한다. 실패하면 머지하지 않고 알린다.
+   - CI 워크플로가 없으면 CI 감시를 시작하지 않고(`no checks reported`를 기다리지 않는다) 6번의 로컬 검사 결과를 기준으로 바로 머지한다.
+   - 학습 모드 작업이면 `learning-review`의 작업 요약(직접 구현이 있으면 리뷰·확인 질문까지)을 마친 뒤에 머지한다.
+   - 머지는 JeongUn1028 계정으로 `gh pr merge <번호> --squash`. 이어서 묻지 않고 `post-merge-cleanup` skill로 정리한 뒤,
+     최신 `main`에서 검사(lint·type-check·test·build)를 실행해 결과를 알린다(스크립트가 아직 없으면 그 사실을 알린다).
+   - CI 실패, 충돌, 커밋 승인 뒤 바뀐 계획이 있으면 머지하지 않고 멈춘 뒤 확인받는다.
+   - 전역 hook(`guard-git.sh`)은 `AUTO_MERGE_REPOS`에 등록된 이 리포의 `gh pr merge`만 허용한다(머지 API 직접 호출은 막힌다).
 
 ## Git
 
@@ -136,7 +143,7 @@ content/        포트폴리오 콘텐츠(Markdown·JSON)
 
 ## 가져오지 않은 회사 규칙
 
-- `develop` 브랜치와 승인 인원(`develop` 1명·`main` 2명) 조건 — 혼자 쓰는 리포라 `main` 하나로 두고 승인 조건 없이 CI 통과 후 사용자가 머지한다.
+- `develop` 브랜치와 승인 인원(`develop` 1명·`main` 2명) 조건, "머지는 사용자가 한다" — 혼자 쓰는 리포라 `main` 하나로 두고 승인 조건 없이 에이전트가 머지한다(CI가 있으면 통과 후, 없으면 로컬 검사 기준. "작업 순서" 8번).
 - 협업 원칙(다른 사람 브랜치, 공용 설정 분리 등)과 리뷰 코멘트 접두어.
 - `@commhedy/ui`·`@commhedy/theme` 패키지와 공통 컴포넌트 이관 기준.
 - `shared/ui` Storybook 필수 규칙.
