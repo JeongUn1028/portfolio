@@ -28,6 +28,10 @@
 
 - Next.js(App Router) + React + TypeScript, 패키지 매니저 pnpm, Node 22.
 - 회사 규칙의 "Next.js는 쓰지 않는다"는 적용하지 않는다. 기존 포트폴리오 [ItsMe](https://github.com/JeongUn1028/ItsMe)와 같은 스택을 쓴다.
+- Next.js 16은 학습 데이터와 API·규칙이 다를 수 있다. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 해당 가이드를 읽는다(아래 `AGENTS.md`는 `next dev`가 관리한다).
+- 개발 서버 `pnpm dev`(http://localhost:3000), 빌드 확인 `pnpm build && pnpm start`(같은 포트). 화면은 `/` 하나다.
+
+@AGENTS.md
 
 ## 작업 순서 (파일을 바꾸는 코드 작업)
 
@@ -69,7 +73,7 @@
 - PR 제목은 커밋 형식과 같고 이슈 번호를 붙이지 않는다(`feat: 슬라이드 덱 추가`). 이슈 연결은 본문의 `Closes #이슈`로 한다.
 - PR 크기는 변경 300줄 이하 목표, 400줄을 넘으면 이슈를 하위 이슈로 나누고 이번 작업에서는 그중 하나만 PR로 만든다.
 - PR을 올린 뒤 리뷰가 시작되기 전에는 rebase 후 `--force-with-lease`로 push해도 된다(`--force` 금지).
-- CI는 lint → type-check → test → build 순서로 둔다(프로젝트 초기 설정 이슈에서 추가).
+- CI(`.github/workflows/ci.yml`)는 PR과 `main` push마다 lint → type-check → test(coverage) → build 순서로 실행한다.
 
 ## 결과 확인 (변경 유형별)
 
@@ -119,7 +123,8 @@ content/        포트폴리오 콘텐츠(Markdown·JSON)
 ```
 
 - 의존은 `app → features → entities → shared` 한 방향으로만. feature 간 직접 import 금지, 공개는 모듈 루트 `index.ts`로만.
-- 경로 별칭은 `@/` 하나(`@/*` → `src/*`). ESLint `boundaries`로 방향을 강제한다(초기 설정 이슈에서 추가).
+- 경로 별칭은 `@/` 하나(`@/*` → `src/*`). ESLint(`eslint.config.mjs`)가 `boundaries`로 방향을, `no-restricted-imports`로 모듈 루트 공개(다른 모듈 내부 파일 import 금지)를 강제한다.
+- `content/`는 import하지 않는다. `src/entities`의 서버 코드에서만 `fs`로 `path.join(process.cwd(), "content", ...)`를 읽는다.
 - 파일 200줄, 폴더당 파일 10개를 넘으면 분리를 검토한다.
 
 ## React·스타일
