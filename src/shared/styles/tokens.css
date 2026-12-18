@@ -1,0 +1,18 @@
+/* 디자인 토큰. 컴포넌트는 임의 값 대신 여기서 만든 Tailwind 유틸리티(bg-background, text-foreground 등)를 쓴다. */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
