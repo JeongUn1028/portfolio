@@ -1,0 +1,64 @@
+name: '🐛 Bug Report'
+description: 기대와 다르게 동작하는 문제를 보고합니다.
+title: '[Bug] '
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 현상
+      description: 무엇이 잘못됐는지 한 문장으로 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      description: 누구나 따라 하면 재현되도록 번호 목록으로 적어 주세요.
+      placeholder: |
+        1. 장바구니 페이지 진입
+        2. 수량을 3으로 변경
+        3. 합계 확인
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 배포 환경
+      options: [local, preview, production]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저 / OS
+      placeholder: 'Chrome 129 / macOS 15'
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 증거
+      description: 스크린샷, 콘솔 에러, 네트워크 로그, Sentry 링크 등
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 심각도 (예상)
+      description: 처리 우선순위(priority 라벨)는 트리아지에서 따로 정합니다.
+      options: ['S0 - 운영 장애', 'S1 - 주요 기능 불가', 'S2 - 우회 가능', 'S3 - 사소함']
+  - type: textarea
+    id: verification
+    attributes:
+      label: 확인 방법
+      description: 변경 유형(UI / 빌드·설정 / 로직만)과 확인할 시나리오. UI 스크롤 애니메이션은 슬라이드 경계 앞·중간·뒤 위치를 캡처합니다.
+    validations:
+      required: true
